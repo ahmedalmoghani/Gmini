@@ -9,6 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="googleFontLink" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Streaming Engines: HLS.js, DASH.js, MPEGTS.js (FLV/TS) -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
+
   <style>
     :root {
       --bg-primary: #07090e;
@@ -200,6 +206,12 @@
       color: #6ee7b7;
     }
 
+    .btn-cyan {
+      background: rgba(34, 211, 238, 0.15);
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #67e8f9;
+    }
+
     .btn-danger {
       background: rgba(239, 68, 68, 0.16);
       border-color: rgba(239, 68, 68, 0.45);
@@ -210,6 +222,56 @@
       padding: 6px 10px;
       font-size: 12px;
       border-radius: 9px;
+    }
+
+    /* Quick Stream Launcher Bar */
+    .quick-stream-box {
+      background: var(--card-bg);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(16px);
+    }
+
+    .quick-stream-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .quick-stream-row input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #090e18;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .quick-stream-row input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .supported-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .format-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     /* Main Platform Hero Portal Card */
@@ -493,11 +555,11 @@
       color: var(--text-secondary);
     }
 
-    /* Modals & Drawers */
+    /* Modals & Player */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 6, 12, 0.82);
+      background: rgba(3, 6, 12, 0.85);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -512,8 +574,8 @@
 
     .modal-box {
       width: 100%;
-      max-width: 820px;
-      max-height: 90vh;
+      max-width: 900px;
+      max-height: 92vh;
       overflow-y: auto;
       background: #0e1422;
       border: 1px solid var(--card-border);
@@ -528,35 +590,122 @@
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .modal-head h3 {
       margin: 0;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
+    }
+
+    .stream-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .status-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    .status-pill.warn {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
     }
 
     .player-frame {
       width: 100%;
-      min-height: 320px;
+      min-height: 300px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: #05070c;
       overflow: hidden;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: 10px;
     }
 
     .player-frame iframe,
     .player-frame video,
     .player-frame img {
       width: 100%;
-      max-height: 65vh;
+      max-height: 60vh;
       border: 0;
+      border-radius: 10px;
       display: block;
+    }
+
+    .playlist-drawer {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 12px;
+      display: none;
+    }
+
+    .playlist-drawer.active {
+      display: block;
+    }
+
+    .playlist-items {
+      max-height: 220px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pl-channel {
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pl-channel:hover,
+    .pl-channel.active {
+      border-color: var(--accent-gold);
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold);
+    }
+
+    .protocol-notice {
+      padding: 18px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 13.5px;
+      line-height: 1.75;
+      width: 100%;
     }
 
     /* Admin Panel Tabs & Forms */
@@ -687,7 +836,7 @@
     <div class="ticker-wrap" id="tickerWrap">
       <span class="ticker-badge">ALMOGHANI</span>
       <div class="ticker-track">
-        <span class="ticker-text" id="tickerText">مرحباً بك في ALMOGHANI Vault & Hub — بوابة الروابط، الوسائط، التصاميم، ومنصة ALMOGHANI الرئيسية</span>
+        <span class="ticker-text" id="tickerText">مرحباً بك في ALMOGHANI Vault & Hub — مشغل البث الشامل وقوائم التشغيل والروابط والتصاميم</span>
       </div>
     </div>
 
@@ -697,7 +846,7 @@
         <div class="brand-logo" id="brandLogoBox">A</div>
         <div>
           <h1 id="brandTitle">ALMOGHANI Vault & Hub</h1>
-          <p id="brandSubtitle">منصة خاصة متكاملة للروابط، الملفات، والتصاميم</p>
+          <p id="brandSubtitle">منصة خاصة متكاملة للبث المباشر، قوائم التشغيل، الروابط، والتصاميم</p>
         </div>
       </div>
 
@@ -710,6 +859,24 @@
 
     <!-- MAIN HOME VIEW -->
     <main class="main-view" id="mainView">
+      <!-- Quick Universal Stream & Playlist Tester/Player -->
+      <div class="quick-stream-box">
+        <div class="quick-stream-row">
+          <input type="text" id="quickStreamInput" placeholder="الصق رابط بث أو قائمة تشغيل مباشرة (M3U8, M3U, MPD, PLS, ASX, XSPF, WPL, CUE, TS, FLV, MP4, WebM, Icecast, WebRTC)..." onkeydown="if(event.key==='Enter') playQuickStream()" />
+          <button class="btn btn-cyan" onclick="playQuickStream()">▶ تشغيل البث / القائمة</button>
+          <label class="btn" style="cursor:pointer;">
+            📂 فتح ملف قائمة/وسائط
+            <input type="file" accept=".m3u,.m3u8,.pls,.asx,.xspf,.wpl,.cue,.mpd,.ts,.mp4,.m4s,.flv,.webm,video/*,audio/*" style="display:none;" onchange="handleLocalPlaylistOrMedia(event)" />
+          </label>
+        </div>
+        <div class="supported-badges">
+          <span class="format-chip">قوائم: M3U / M3U8 / PLS / ASX / XSPF / WPL / CUE</span>
+          <span class="format-chip">بث: HLS / MPEG-DASH (MPD) / Icecast / Shoutcast / WebRTC</span>
+          <span class="format-chip">ملفات: MP4 / WebM / TS / M4S / FLV</span>
+          <span class="format-chip">بروتوكولات: RTMP / RTSP / SRT / RIST / UDP / RTP (كشف وتحويل)</span>
+        </div>
+      </div>
+
       <!-- Dedicated Banner Card to Open ALMOGHANI Main Platform Subpage -->
       <div class="portal-banner" onclick="openMainPlatformPage()">
         <div class="portal-banner-info">
@@ -725,7 +892,7 @@
       <!-- Search & Filter -->
       <div class="controls-bar">
         <div class="search-box">
-          <input type="text" id="searchInput" placeholder="ابحث في الروابط والملفات والتصاميم..." oninput="renderAll()" />
+          <input type="text" id="searchInput" placeholder="ابحث في الروابط وقوائم البث والملفات..." oninput="renderAll()" />
         </div>
       </div>
 
@@ -741,13 +908,13 @@
 
       <!-- Links Section -->
       <div class="section-header">
-        <h2 class="section-title">🔗 الروابط والمواقع <span class="count-badge" id="linksCount">0</span></h2>
+        <h2 class="section-title">🔗 الروابط وقنوات البث <span class="count-badge" id="linksCount">0</span></h2>
       </div>
       <div class="grid" id="linksGrid"></div>
 
       <!-- Media & Files Vault Section -->
       <div class="section-header">
-        <h2 class="section-title">📁 خزنة الملفات والتصاميم والوسائط <span class="count-badge" id="mediaCount">0</span></h2>
+        <h2 class="section-title">📁 خزنة الملفات وقوائم البث والتصاميم <span class="count-badge" id="mediaCount">0</span></h2>
       </div>
       <div class="grid" id="mediaGrid"></div>
     </main>
@@ -775,16 +942,32 @@
     </section>
   </div>
 
-  <!-- Player / Preview Modal -->
+  <!-- Universal Player / Playlist Modal -->
   <div class="modal-backdrop" id="playerModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 id="playerTitle">معاينة</h3>
+        <h3 id="playerTitle">مشغل البث الشامل</h3>
         <button class="btn btn-danger btn-sm" onclick="closePlayerModal()">✕ إغلاق</button>
       </div>
+
+      <div class="stream-status-bar">
+        <span id="streamEngineBadge" class="status-pill">جاهز</span>
+        <span id="streamFormatInfo" style="color:var(--text-secondary);"></span>
+      </div>
+
       <div class="player-frame" id="playerFrame"></div>
+
+      <!-- Parsed Playlist Channels Selector -->
+      <div class="playlist-drawer" id="playlistDrawer">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:13.5px; color:var(--accent-gold);" id="playlistDrawerTitle">قنوات ومقاطع القائمة (0)</strong>
+          <input type="text" id="playlistFilterInput" placeholder="تصفية القنوات..." oninput="filterPlaylistChannels()" style="padding:6px 10px; border-radius:9px; border:1px solid rgba(255,255,255,0.14); background:#090e18; color:#fff; font-family:inherit; font-size:12px;" />
+        </div>
+        <div class="playlist-items" id="playlistItemsContainer"></div>
+      </div>
+
       <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span id="playerMeta" style="font-size:12px; color:var(--text-secondary);"></span>
+        <span id="playerMeta" style="font-size:12px; color:var(--text-secondary); word-break:break-all;"></span>
         <a id="playerExternalLink" href="#" target="_blank" rel="noopener" class="btn btn-gold btn-sm">فتح في نافذة خارجية ↗</a>
       </div>
     </div>
@@ -818,24 +1001,24 @@
       </div>
 
       <div class="admin-tabs">
-        <button class="admin-tab active" data-tab="links" onclick="switchAdminTab('links')">الروابط الرئيسية</button>
+        <button class="admin-tab active" data-tab="links" onclick="switchAdminTab('links')">الروابط وقنوات البث</button>
         <button class="admin-tab" data-tab="platform" onclick="switchAdminTab('platform')">صفحة منصة ALMOGHANI</button>
-        <button class="admin-tab" data-tab="media" onclick="switchAdminTab('media')">الملفات والتصاميم</button>
+        <button class="admin-tab" data-tab="media" onclick="switchAdminTab('media')">الملفات والقوائم</button>
         <button class="admin-tab" data-tab="categories" onclick="switchAdminTab('categories')">الأقسام</button>
         <button class="admin-tab" data-tab="appearance" onclick="switchAdminTab('appearance')">الهوية والمظهر</button>
         <button class="admin-tab" data-tab="backup" onclick="switchAdminTab('backup')">الأمان والنسخ الاحتياطي</button>
       </div>
 
-      <!-- TAB 1: Main Links -->
+      <!-- TAB 1: Main Links & Streams -->
       <div class="admin-pane active" id="pane-links">
         <div class="form-grid">
           <div class="field">
-            <label>عنوان الرابط</label>
-            <input type="text" id="linkTitle" placeholder="مثال: قناة البث المباشر" />
+            <label>عنوان الرابط أو القناة</label>
+            <input type="text" id="linkTitle" placeholder="مثال: باقة القنوات M3U8" />
           </div>
           <div class="field">
-            <label>الرابط (URL)</label>
-            <input type="url" id="linkUrl" placeholder="https://example.com" />
+            <label>الرابط (URL / Stream / Playlist)</label>
+            <input type="text" id="linkUrl" placeholder="https://example.com/live.m3u8" />
           </div>
           <div class="field">
             <label>القسم</label>
@@ -843,21 +1026,22 @@
           </div>
           <div class="field">
             <label>الأيقونة</label>
-            <input type="text" id="linkIcon" value="🔗" />
+            <input type="text" id="linkIcon" value="📡" />
           </div>
           <div class="field">
-            <label>طريقة الفتح</label>
+            <label>طريقة الفتح والتشغيل</label>
             <select id="linkMode">
+              <option value="stream">مشغل البث الشامل (M3U8/MPD/قوائم/صوت/فيديو)</option>
+              <option value="modal">إطار معاينة داخل الصفحة (Iframe)</option>
               <option value="external">تبويب خارجي جديد</option>
-              <option value="modal">مشغل منبثق داخل الصفحة</option>
             </select>
           </div>
           <div class="field">
             <label>وصف مختصر</label>
-            <input type="text" id="linkDesc" placeholder="وصف قصير للرابط" />
+            <input type="text" id="linkDesc" placeholder="وصف قصير للرابط أو البث" />
           </div>
         </div>
-        <button class="btn btn-gold" onclick="addMainLink()">+ إضافة رابط</button>
+        <button class="btn btn-gold" onclick="addMainLink()">+ إضافة رابط / بث</button>
         <div id="adminLinksList" style="margin-top:16px;"></div>
       </div>
 
@@ -873,7 +1057,7 @@
           </div>
           <div class="field">
             <label>الرابط (URL)</label>
-            <input type="url" id="platUrl" placeholder="https://almoghani.net" />
+            <input type="text" id="platUrl" placeholder="https://almoghani.net" />
           </div>
           <div class="field">
             <label>الأيقونة</label>
@@ -883,7 +1067,8 @@
             <label>طريقة الفتح</label>
             <select id="platMode">
               <option value="external">فتح الرابط مباشرة</option>
-              <option value="modal">تشغيل داخل نافذة المعاينة</option>
+              <option value="stream">تشغيل في مشغل البث الشامل</option>
+              <option value="modal">معاينة داخل نافذة</option>
             </select>
           </div>
           <div class="field" style="grid-column: 1 / -1;">
@@ -899,7 +1084,7 @@
       <div class="admin-pane" id="pane-media">
         <div class="form-grid">
           <div class="field">
-            <label>اسم الملف أو التصميم (اختياري)</label>
+            <label>اسم الملف أو القائمة (اختياري)</label>
             <input type="text" id="mediaCustomName" placeholder="يُستخدم اسم الملف تلقائياً إذا تُرك فارغاً" />
           </div>
           <div class="field">
@@ -907,7 +1092,7 @@
             <select id="mediaCategory"></select>
           </div>
           <div class="field" style="grid-column: 1 / -1;">
-            <label>اختر ملفات (صور، فيديو، صوت، PDF، تصاميم)</label>
+            <label>اختر ملفات (M3U, M3U8, PLS, ASX, XSPF, WPL, CUE, MPD, TS, MP4, FLV, WebM, صور, صوت)</label>
             <input type="file" id="mediaFileInput" multiple />
           </div>
         </div>
@@ -920,7 +1105,7 @@
         <div class="form-grid">
           <div class="field">
             <label>اسم القسم الجديد</label>
-            <input type="text" id="newCatName" placeholder="مثال: تصاميم، بث مباشر، أدوات" />
+            <input type="text" id="newCatName" placeholder="مثال: قنوات رياضية، قوائم M3U، تصاميم" />
           </div>
         </div>
         <button class="btn btn-gold" onclick="addCategory()">+ إضافة قسم</button>
@@ -990,7 +1175,7 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const STORAGE_KEY = 'almoghani_vault_hub_v2';
+    const STORAGE_KEY = 'almoghani_vault_hub_v3';
     const DB_NAME = 'AlmoghaniVaultMediaDB';
     const DB_STORE = 'media_files';
 
@@ -1000,14 +1185,14 @@
       selectedCategory: 'الكل',
       appearance: {
         title: 'ALMOGHANI Vault & Hub',
-        subtitle: 'منصة خاصة متكاملة للروابط، الملفات، والتصاميم',
-        ticker: 'مرحباً بك في ALMOGHANI Vault & Hub — بوابة الروابط، الوسائط، التصاميم، ومنصة ALMOGHANI الرئيسية',
+        subtitle: 'منصة خاصة متكاملة للبث المباشر، قوائم التشغيل، الروابط، والتصاميم',
+        ticker: 'مرحباً بك في ALMOGHANI Vault & Hub — مشغل البث الشامل (HLS, DASH, M3U/M3U8, PLS, ASX, XSPF, WPL, CUE, Icecast, WebRTC)',
         goldColor: '#d4af37',
         bgColor: '#07090e',
         fontFamily: "'Cairo', 'Tajawal', sans-serif",
         logoDataUrl: ''
       },
-      categories: ['الكل', 'منصات', 'بث وميديا', 'تصاميم', 'أدوات'],
+      categories: ['الكل', 'منصات', 'بث وميديا', 'قوائم تشغيل', 'تصاميم', 'أدوات'],
       links: [
         {
           id: 'lnk-1',
@@ -1022,23 +1207,23 @@
         },
         {
           id: 'lnk-2',
+          title: 'بث تجريبي HLS (M3U8)',
+          url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+          category: 'بث وميديا',
+          icon: '📡',
+          mode: 'stream',
+          desc: 'تجربة تشغيل بث HLS مباشر داخل المشغل المدمج',
+          pinned: false,
+          hidden: false
+        },
+        {
+          id: 'lnk-3',
           title: 'YouTube',
           url: 'https://www.youtube.com',
           category: 'بث وميديا',
           icon: '▶️',
           mode: 'external',
           desc: 'منصة مقاطع الفيديو والبث المباشر',
-          pinned: false,
-          hidden: false
-        },
-        {
-          id: 'lnk-3',
-          title: 'GitHub',
-          url: 'https://github.com',
-          category: 'أدوات',
-          icon: '💻',
-          mode: 'external',
-          desc: 'إدارة الأكواد والمستودعات البرمجية',
           pinned: false,
           hidden: false
         }
@@ -1071,8 +1256,7 @@
           desc: 'أدوات وتجارب الذكاء الاصطناعي',
           pinned: false
         }
-      ],
-      mediaMeta: []
+      ]
     };
 
     let state = loadState();
@@ -1080,6 +1264,12 @@
     let isUnlocked = false;
     let pendingAdminTab = 'links';
     let dbInstance = null;
+
+    /* Active player engines cleanup references */
+    let activeHls = null;
+    let activeDash = null;
+    let activeMpegts = null;
+    let currentParsedPlaylist = [];
 
     function loadState() {
       try {
@@ -1092,8 +1282,7 @@
           appearance: { ...DEFAULT_STATE.appearance, ...(parsed.appearance || {}) },
           categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : DEFAULT_STATE.categories,
           links: Array.isArray(parsed.links) ? parsed.links : DEFAULT_STATE.links,
-          platformLinks: Array.isArray(parsed.platformLinks) ? parsed.platformLinks : DEFAULT_STATE.platformLinks,
-          mediaMeta: Array.isArray(parsed.mediaMeta) ? parsed.mediaMeta : []
+          platformLinks: Array.isArray(parsed.platformLinks) ? parsed.platformLinks : DEFAULT_STATE.platformLinks
         };
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
@@ -1108,7 +1297,7 @@
       const el = document.getElementById('toastBox');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2400);
+      setTimeout(() => el.classList.remove('show'), 2500);
     }
 
     /* IndexedDB for Media Vault */
@@ -1163,6 +1352,434 @@
         req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
+    }
+
+    /* ============================================================
+       UNIVERSAL STREAMING & PLAYLIST ENGINE
+       Supports:
+       - Playlists: M3U, M3U8, PLS, ASX, XSPF, WPL, CUE
+       - Protocols: HLS, MPEG-DASH, Icecast, Shoutcast, WebRTC (WHEP/URL)
+       - Raw Protocols detection: RTMP, RTMPS, RTSP, RTP, UDP, SRT, RIST
+       - Files: MPD, F4M, ISM, TS, MP4, M4S, FLV, WebM
+       ============================================================ */
+
+    function destroyActivePlayers() {
+      if (activeHls) {
+        try { activeHls.destroy(); } catch (e) {}
+        activeHls = null;
+      }
+      if (activeDash) {
+        try { activeDash.reset(); } catch (e) {}
+        activeDash = null;
+      }
+      if (activeMpegts) {
+        try { activeMpegts.destroy(); } catch (e) {}
+        activeMpegts = null;
+      }
+    }
+
+    function setStreamStatus(badgeText, infoText, isWarn = false) {
+      const badge = document.getElementById('streamEngineBadge');
+      badge.textContent = badgeText;
+      badge.className = isWarn ? 'status-pill warn' : 'status-pill';
+      document.getElementById('streamFormatInfo').textContent = infoText || '';
+    }
+
+    function detectStreamType(urlOrName) {
+      const lower = (urlOrName || '').trim().toLowerCase();
+      const cleanPath = lower.split('?')[0].split('#')[0];
+
+      // Raw / Non-browser native protocols
+      if (/^(rtmps?|rtsp|rtp|udp|srt|rist):\/\//.test(lower)) {
+        const proto = lower.split('://')[0].toUpperCase();
+        return { kind: 'unsupported-proto', proto };
+      }
+
+      // Legacy / Server-side manifests requiring conversion
+      if (cleanPath.endsWith('.f4m') || cleanPath.endsWith('.ism') || cleanPath.includes('.ism/manifest')) {
+        const ext = cleanPath.endsWith('.f4m') ? 'F4M (Adobe HDS)' : 'ISM (Smooth Streaming)';
+        return { kind: 'needs-conversion', proto: ext };
+      }
+
+      // Multi-item Playlist containers
+      if (cleanPath.endsWith('.pls')) return { kind: 'playlist', format: 'PLS' };
+      if (cleanPath.endsWith('.asx')) return { kind: 'playlist', format: 'ASX' };
+      if (cleanPath.endsWith('.xspf')) return { kind: 'playlist', format: 'XSPF' };
+      if (cleanPath.endsWith('.wpl')) return { kind: 'playlist', format: 'WPL' };
+      if (cleanPath.endsWith('.cue')) return { kind: 'playlist', format: 'CUE' };
+      if (cleanPath.endsWith('.m3u')) return { kind: 'playlist', format: 'M3U' };
+
+      // Adaptive streaming
+      if (cleanPath.endsWith('.m3u8') || lower.includes('format=m3u8') || lower.includes('/hls/')) {
+        return { kind: 'hls', format: 'HLS (M3U8)' };
+      }
+      if (cleanPath.endsWith('.mpd') || lower.includes('format=mpd') || lower.includes('/dash/')) {
+        return { kind: 'dash', format: 'MPEG-DASH (MPD)' };
+      }
+
+      // Direct containers & streams
+      if (cleanPath.endsWith('.flv')) return { kind: 'flv', format: 'FLV Stream' };
+      if (cleanPath.endsWith('.ts') || cleanPath.endsWith('.m2ts')) return { kind: 'mpegts', format: 'MPEG-TS' };
+      if (cleanPath.endsWith('.m4s')) return { kind: 'm4s', format: 'M4S Segment' };
+      if (cleanPath.endsWith('.mp4') || cleanPath.endsWith('.m4v')) return { kind: 'native-video', format: 'MP4' };
+      if (cleanPath.endsWith('.webm')) return { kind: 'native-video', format: 'WebM' };
+      if (/\.(mp3|aac|ogg|opus|wav|flac)$/.test(cleanPath) || lower.includes('icecast') || lower.includes('shoutcast') || /:\d{4,5}\/(stream|live|radio|;)?$/.test(lower)) {
+        return { kind: 'audio-stream', format: 'Icecast / Shoutcast / Audio' };
+      }
+      if (lower.includes('webrtc') || lower.includes('whep')) {
+        return { kind: 'webrtc', format: 'WebRTC / WHEP' };
+      }
+
+      return { kind: 'auto', format: 'Auto Stream' };
+    }
+
+    function parsePlaylistContent(text, formatHint = 'M3U') {
+      const items = [];
+      const trimmed = (text || '').trim();
+      if (!trimmed) return items;
+
+      // 1. PLS Parser
+      if (formatHint === 'PLS' || /^\[playlist\]/i.test(trimmed)) {
+        const files = {};
+        const titles = {};
+        trimmed.split(/\r?\n/).forEach((line) => {
+          const mFile = line.match(/^File(\d+)\s*=\s*(.+)$/i);
+          const mTitle = line.match(/^Title(\d+)\s*=\s*(.+)$/i);
+          if (mFile) files[mFile[1]] = mFile[2].trim();
+          if (mTitle) titles[mTitle[1]] = mTitle[2].trim();
+        });
+        Object.keys(files).forEach((idx) => {
+          items.push({ title: titles[idx] || `قناة ${idx}`, url: files[idx] });
+        });
+        return items;
+      }
+
+      // 2. ASX / XSPF / WPL (XML-based playlists)
+      if (['ASX', 'XSPF', 'WPL'].includes(formatHint) || trimmed.startsWith('<')) {
+        try {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(trimmed, 'text/xml');
+
+          // ASX <entry><title>...</title><ref href="..."/></entry>
+          doc.querySelectorAll('entry, ENTRY').forEach((entry, idx) => {
+            const ref = entry.querySelector('ref, REF');
+            const href = ref?.getAttribute('href') || ref?.getAttribute('HREF');
+            const t = entry.querySelector('title, TITLE')?.textContent?.trim();
+            if (href) items.push({ title: t || `عنصر ${idx + 1}`, url: href.trim() });
+          });
+          if (items.length) return items;
+
+          // XSPF <track><title>...</title><location>...</location></track>
+          doc.querySelectorAll('track').forEach((track, idx) => {
+            const loc = track.querySelector('location')?.textContent?.trim();
+            const t = track.querySelector('title')?.textContent?.trim();
+            if (loc) items.push({ title: t || `مسار ${idx + 1}`, url: loc });
+          });
+          if (items.length) return items;
+
+          // WPL <media src="..."/>
+          doc.querySelectorAll('media').forEach((media, idx) => {
+            const src = media.getAttribute('src');
+            if (src) items.push({ title: `ملف ${idx + 1}`, url: src.trim() });
+          });
+          if (items.length) return items;
+        } catch (e) {}
+      }
+
+      // 3. CUE Sheet Parser
+      if (formatHint === 'CUE' || /\bFILE\s+".+"\s+/i.test(trimmed)) {
+        let currentFile = '';
+        let currentTitle = '';
+        trimmed.split(/\r?\n/).forEach((line) => {
+          const l = line.trim();
+          const mFile = l.match(/^FILE\s+"([^"]+)"/i);
+          const mTitle = l.match(/^TITLE\s+"([^"]+)"/i);
+          if (mFile) {
+            currentFile = mFile[1];
+            items.push({ title: currentTitle || currentFile, url: currentFile });
+          } else if (mTitle) {
+            currentTitle = mTitle[1];
+            if (items.length && items[items.length - 1].url === currentFile) {
+              items[items.length - 1].title = currentTitle;
+            }
+          }
+        });
+        if (items.length) return items;
+      }
+
+      // 4. M3U / M3U8 Master or Channel List Parser
+      const lines = trimmed.split(/\r?\n/);
+      let pendingTitle = '';
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.startsWith('#EXTINF')) {
+          const commaIdx = line.indexOf(',');
+          pendingTitle = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : '';
+        } else if (!line.startsWith('#')) {
+          items.push({
+            title: pendingTitle || `قناة / بث ${items.length + 1}`,
+            url: line
+          });
+          pendingTitle = '';
+        }
+      }
+      return items;
+    }
+
+    function renderPlaylistDrawer(items, label) {
+      currentParsedPlaylist = items;
+      const drawer = document.getElementById('playlistDrawer');
+      const container = document.getElementById('playlistItemsContainer');
+      document.getElementById('playlistFilterInput').value = '';
+
+      if (!items || !items.length) {
+        drawer.classList.remove('active');
+        return;
+      }
+
+      drawer.classList.add('active');
+      document.getElementById('playlistDrawerTitle').textContent = `${label} (${items.length})`;
+      container.innerHTML = items.map((ch, idx) => `
+        <button class="pl-channel" data-idx="${idx}" onclick="playPlaylistChannel(${idx})">
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${idx + 1}. ${escapeHtml(ch.title)}</span>
+          <span>▶</span>
+        </button>
+      `).join('');
+    }
+
+    function filterPlaylistChannels() {
+      const q = (document.getElementById('playlistFilterInput').value || '').trim().toLowerCase();
+      document.querySelectorAll('#playlistItemsContainer .pl-channel').forEach((btn) => {
+        const txt = btn.textContent.toLowerCase();
+        btn.style.display = !q || txt.includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    function playPlaylistChannel(idx) {
+      const ch = currentParsedPlaylist[idx];
+      if (!ch) return;
+      document.querySelectorAll('#playlistItemsContainer .pl-channel').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+      playStreamSource(ch.title, ch.url, { keepPlaylist: true });
+    }
+
+    function playQuickStream() {
+      const url = (document.getElementById('quickStreamInput').value || '').trim();
+      if (!url) return showToast('يرجى لصق رابط البث أو قائمة التشغيل أولاً');
+      playStreamSource('تشغيل مباشر', url);
+    }
+
+    async function handleLocalPlaylistOrMedia(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const lower = file.name.toLowerCase();
+      const playlistExts = ['.m3u', '.m3u8', '.pls', '.asx', '.xspf', '.wpl', '.cue'];
+      const isPlaylistFile = playlistExts.some((ext) => lower.endsWith(ext));
+
+      if (isPlaylistFile) {
+        const text = await file.text();
+        // If it's a media HLS playlist (#EXT-X-TARGETDURATION), play via blob URL; otherwise parse channels
+        if (lower.endsWith('.m3u8') && text.includes('#EXT-X-TARGETDURATION')) {
+          const blobUrl = URL.createObjectURL(file);
+          playStreamSource(file.name, blobUrl, { forceKind: 'hls' });
+        } else {
+          const fmt = lower.split('.').pop().toUpperCase();
+          const channels = parsePlaylistContent(text, fmt);
+          document.getElementById('playerTitle').textContent = file.name;
+          document.getElementById('playerMeta').textContent = `ملف قائمة محلي (${fmt})`;
+          document.getElementById('playerExternalLink').href = '#';
+          document.getElementById('playerModal').classList.add('open');
+
+          if (channels.length) {
+            renderPlaylistDrawer(channels, `قنوات القائمة (${fmt})`);
+            playPlaylistChannel(0);
+          } else {
+            document.getElementById('playerFrame').innerHTML = `<div class="protocol-notice">تعذر العثور على روابط صالحة داخل ملف القائمة <strong>${escapeHtml(file.name)}</strong>.</div>`;
+          }
+        }
+      } else {
+        const blobUrl = URL.createObjectURL(file);
+        playStreamSource(file.name, blobUrl);
+      }
+      e.target.value = '';
+    }
+
+    async function playStreamSource(title, url, opts = {}) {
+      destroyActivePlayers();
+      if (!opts.keepPlaylist) {
+        document.getElementById('playlistDrawer').classList.remove('active');
+      }
+
+      document.getElementById('playerTitle').textContent = title || 'مشغل البث';
+      document.getElementById('playerMeta').textContent = url;
+      document.getElementById('playerExternalLink').href = url;
+      document.getElementById('playerModal').classList.add('open');
+
+      const frame = document.getElementById('playerFrame');
+      const detected = opts.forceKind ? { kind: opts.forceKind, format: opts.forceKind.toUpperCase() } : detectStreamType(url);
+
+      // 1. Raw protocols not natively supported by browsers (RTMP, RTMPS, RTSP, RTP, UDP, SRT, RIST)
+      if (detected.kind === 'unsupported-proto') {
+        setStreamStatus(`بروتوكول ${detected.proto} يتطلب بوابة تحويل`, 'غير مدعوم مباشرة في المتصفح', true);
+        frame.innerHTML = `
+          <div class="protocol-notice">
+            <strong>تنبيه تقني لبروتوكول ${escapeHtml(detected.proto)}:</strong><br/>
+            متصفحات الويب (ومنها Safari على iPhone) تمنع فتح اتصالات الشبكة الخام لبروتوكولات <strong>RTMP / RTMPS / RTSP / RTP / UDP / SRT / RIST</strong> لأسباب أمنية.<br/><br/>
+            <strong>طريقة تشغيله داخل الموقع:</strong><br/>
+            1. مرّر الرابط عبر خادم تحويل خفيف مثل <strong>MediaMTX</strong> أو <strong>FFmpeg</strong> أو <strong>Nginx-RTMP</strong>.<br/>
+            2. سيعطيك الخادم رابط <strong>HLS (.m3u8)</strong> أو <strong>WebRTC</strong>، الصقه هنا وسيعمل فوراً بكامل الجودة.
+          </div>
+        `;
+        return;
+      }
+
+      // 2. F4M / ISM requiring server packaging
+      if (detected.kind === 'needs-conversion') {
+        setStreamStatus(`${detected.proto} يحتاج تحويل`, 'يتطلب تحويل من الخادم إلى HLS أو DASH', true);
+        frame.innerHTML = `
+          <div class="protocol-notice">
+            <strong>صيغة ${escapeHtml(detected.proto)}:</strong><br/>
+            هذه الصيغة مخصصة لخوادم بث قديمة ولا تدعمها المتصفحات الحديثة مباشرة.<br/>
+            للتشغيل على الآيفون والمتصفح، يلزم تحويلها عبر الخادم (مثل FFmpeg أو Unified Streaming) إلى صيغة <strong>HLS (.m3u8)</strong> أو <strong>MPEG-DASH (.mpd)</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      // 3. Playlist container URLs (M3U, PLS, ASX, XSPF, WPL, CUE)
+      if (detected.kind === 'playlist') {
+        setStreamStatus(`جاري تحليل قائمة ${detected.format}...`, url);
+        frame.innerHTML = `<div style="color:var(--text-secondary); padding:20px;">جاري قراءة واستخراج القنوات من القائمة...</div>`;
+        try {
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const text = await resp.text();
+          const channels = parsePlaylistContent(text, detected.format);
+          if (channels.length) {
+            setStreamStatus(`تم تحميل قائمة ${detected.format}`, `${channels.length} قناة / عنصر`);
+            renderPlaylistDrawer(channels, `قائمة ${detected.format}`);
+            playPlaylistChannel(0);
+          } else {
+            setStreamStatus('قائمة فارغة أو غير قياسية', detected.format, true);
+            frame.innerHTML = `<div class="protocol-notice">تم فتح الملف ولكن لم يتم العثور على روابط بث صالحة بداخله.</div>`;
+          }
+        } catch (err) {
+          setStreamStatus('قيود CORS من الخادم المصدر', detected.format, true);
+          frame.innerHTML = `
+            <div class="protocol-notice">
+              تعذر جلب محتوى القائمة تلقائياً بسبب سياسة حماية المتصفح (<strong>CORS</strong>) من الخادم المستضيف للرابط.<br/>
+              <strong>الحل البديل الفوري:</strong> نزّل ملف القائمة على جهازك ثم اضغط زر <strong>"📂 فتح ملف قائمة/وسائط"</strong> بالأعلى لتشغيل جميع قنواته مباشرة بدون قيود!
+            </div>
+          `;
+        }
+        return;
+      }
+
+      // 4. Icecast / Shoutcast / Audio Streams
+      if (detected.kind === 'audio-stream') {
+        setStreamStatus('مشغل الصوت المباشر', detected.format);
+        frame.innerHTML = `
+          <div style="text-align:center; width:100%; padding:24px;">
+            <div style="font-size:42px; margin-bottom:10px;">📻</div>
+            <div style="font-weight:800; margin-bottom:14px;">${escapeHtml(title)}</div>
+            <audio id="directAudioPlayer" src="${url}" controls autoplay style="width:92%; max-width:520px;"></audio>
+          </div>
+        `;
+        return;
+      }
+
+      // 5. Video Element Setup for HLS, DASH, FLV, MPEG-TS, MP4, WebM, M4S
+      frame.innerHTML = `<video id="universalVideoEl" controls autoplay playsinline webkit-playsinline></video>`;
+      const video = document.getElementById('universalVideoEl');
+
+      // HLS (.m3u8)
+      if (detected.kind === 'hls') {
+        if (window.Hls && Hls.isSupported()) {
+          setStreamStatus('HLS.js Engine', 'بث تكيفي HLS');
+          activeHls = new Hls({ enableWorker: true, lowLatencyMode: true });
+          activeHls.loadSource(url);
+          activeHls.attachMedia(video);
+          activeHls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+          activeHls.on(Hls.Events.ERROR, (ev, data) => {
+            if (data.fatal) {
+              setStreamStatus('خطأ في تحميل بث HLS', data.details || 'تحقق من الرابط أو CORS', true);
+            }
+          });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          // Native iOS Safari HLS
+          setStreamStatus('Safari Native HLS', 'تشغيل أصلي على iOS');
+          video.src = url;
+          video.play().catch(() => {});
+        }
+        return;
+      }
+
+      // MPEG-DASH (.mpd)
+      if (detected.kind === 'dash') {
+        if (window.dashjs) {
+          setStreamStatus('DASH.js Engine', 'بث MPEG-DASH (MPD)');
+          activeDash = dashjs.MediaPlayer().create();
+          activeDash.initialize(video, url, true);
+        } else {
+          setStreamStatus('مكتبة DASH غير متوفرة', 'تحقق من الاتصال بالإنترنت', true);
+        }
+        return;
+      }
+
+      // FLV & MPEG-TS (.flv, .ts)
+      if (detected.kind === 'flv' || detected.kind === 'mpegts') {
+        if (window.mpegts && mpegts.getFeatureList().mseLivePlayback) {
+          setStreamStatus('MPEGTS.js Engine', detected.format);
+          activeMpegts = mpegts.createPlayer({
+            type: detected.kind === 'flv' ? 'flv' : 'mpegts',
+            isLive: true,
+            url
+          });
+          activeMpegts.attachMediaElement(video);
+          activeMpegts.load();
+          activeMpegts.play().catch(() => {});
+        } else {
+          setStreamStatus('تشغيل مباشر (Fallback)', `${detected.format} — متصفح Safari على iPhone قد يتطلب تغليف HLS (.m3u8)`, true);
+          video.src = url;
+          video.play().catch(() => {});
+        }
+        return;
+      }
+
+      // WebRTC / WHEP
+      if (detected.kind === 'webrtc') {
+        setStreamStatus('WebRTC / WHEP', 'اتصال منخفض التأخير');
+        frame.innerHTML = `<iframe src="${url}" allow="autoplay; camera; microphone; fullscreen"></iframe>`;
+        return;
+      }
+
+      // Native MP4 / WebM / M4S / Auto
+      setStreamStatus('المشغل القياسي المباشر', detected.format);
+      video.src = url;
+      video.play().catch(() => {});
+      video.onerror = () => {
+        setStreamStatus('تعذر التشغيل المباشر', 'قد يكون الرابط صفحة ويب أو محمياً بـ CORS', true);
+      };
+    }
+
+    function openUrlInPlayer(title, url) {
+      destroyActivePlayers();
+      document.getElementById('playlistDrawer').classList.remove('active');
+      document.getElementById('playerTitle').textContent = title;
+      document.getElementById('playerMeta').textContent = url;
+      document.getElementById('playerExternalLink').href = url;
+      setStreamStatus('إطار معاينة ويب', 'Iframe');
+      document.getElementById('playerFrame').innerHTML = `<iframe src="${url}" allowfullscreen></iframe>`;
+      document.getElementById('playerModal').classList.add('open');
+    }
+
+    function closePlayerModal() {
+      destroyActivePlayers();
+      document.getElementById('playerModal').classList.remove('open');
+      document.getElementById('playerFrame').innerHTML = '';
+      document.getElementById('playlistDrawer').classList.remove('active');
     }
 
     /* Appearance & Theme */
@@ -1245,7 +1862,7 @@
             <p>${escapeHtml(item.desc || item.url)}</p>
           </div>
           <div class="card-actions">
-            <button class="btn btn-gold btn-sm" onclick="handlePlatformItemOpen('${item.id}')">فتح الموقع</button>
+            <button class="btn btn-gold btn-sm" onclick="handlePlatformItemOpen('${item.id}')">فتح / تشغيل</button>
             <button class="btn btn-sm" onclick="copyText('${escapeAttr(item.url)}')">نسخ الرابط</button>
           </div>
         </div>
@@ -1255,7 +1872,9 @@
     function handlePlatformItemOpen(id) {
       const item = state.platformLinks.find((x) => x.id === id);
       if (!item || !item.url) return;
-      if (item.mode === 'modal') {
+      if (item.mode === 'stream') {
+        playStreamSource(item.title, item.url);
+      } else if (item.mode === 'modal') {
         openUrlInPlayer(item.title, item.url);
       } else {
         window.open(item.url, '_blank', 'noopener,noreferrer');
@@ -1330,7 +1949,7 @@
       document.getElementById('mediaCount').textContent = normalMedia.length;
       mediaGrid.innerHTML = normalMedia.length
         ? normalMedia.map(renderMediaCard).join('')
-        : `<div class="empty-state" style="grid-column:1/-1;">لا توجد ملفات أو تصاميم مرفوعة في هذا القسم.</div>`;
+        : `<div class="empty-state" style="grid-column:1/-1;">لا توجد ملفات أو قوائم بث مرفوعة في هذا القسم.</div>`;
 
       renderAdminLists();
     }
@@ -1361,9 +1980,19 @@
       const isPlatformPortal = link.mode === 'subpage' || link.url === '#platform-subpage';
       const openAction = isPlatformPortal
         ? `openMainPlatformPage()`
-        : link.mode === 'modal'
-          ? `openUrlInPlayer('${escapeAttr(link.title)}', '${escapeAttr(link.url)}')`
-          : `window.open('${escapeAttr(link.url)}', '_blank', 'noopener,noreferrer')`;
+        : link.mode === 'stream'
+          ? `playStreamSource('${escapeAttr(link.title)}', '${escapeAttr(link.url)}')`
+          : link.mode === 'modal'
+            ? `openUrlInPlayer('${escapeAttr(link.title)}', '${escapeAttr(link.url)}')`
+            : `window.open('${escapeAttr(link.url)}', '_blank', 'noopener,noreferrer')`;
+
+      const modeLabel = isPlatformPortal
+        ? 'صفحة داخلية'
+        : link.mode === 'stream'
+          ? 'مشغل البث الشامل'
+          : link.mode === 'modal'
+            ? 'إطار معاينة'
+            : 'رابط خارجي';
 
       return `
         <div class="card ${link.pinned ? 'pinned' : ''}">
@@ -1376,11 +2005,11 @@
             <p>${escapeHtml(link.desc || link.url)}</p>
             <div class="card-meta">
               <span>${escapeHtml(link.category || 'عام')}</span>
-              <span>${isPlatformPortal ? 'صفحة داخلية' : link.mode === 'modal' ? 'مشغل داخلي' : 'رابط خارجي'}</span>
+              <span>${modeLabel}</span>
             </div>
           </div>
           <div class="card-actions">
-            <button class="btn btn-gold btn-sm" onclick="${openAction}">${isPlatformPortal ? 'دخول الصفحة' : 'فتح'}</button>
+            <button class="btn btn-gold btn-sm" onclick="${openAction}">${isPlatformPortal ? 'دخول الصفحة' : link.mode === 'stream' ? '▶ تشغيل' : 'فتح'}</button>
             ${!isPlatformPortal ? `<button class="btn btn-sm" onclick="copyText('${escapeAttr(link.url)}')">نسخ</button>` : ''}
           </div>
         </div>
@@ -1389,12 +2018,16 @@
 
     function renderMediaCard(media) {
       const sizeKb = media.size ? `${(media.size / 1024).toFixed(1)} KB` : '';
+      const lower = (media.name || '').toLowerCase();
       const isImage = (media.type || '').startsWith('image/');
+      const isPlaylist = ['.m3u', '.m3u8', '.pls', '.asx', '.xspf', '.wpl', '.cue'].some((ext) => lower.endsWith(ext));
+      const icon = isPlaylist ? '📡' : isImage ? '🖼️' : (media.type || '').startsWith('video/') ? '🎬' : (media.type || '').startsWith('audio/') ? '🎵' : '📄';
+
       return `
         <div class="card ${media.pinned ? 'pinned' : ''}">
           <div>
             <div class="card-top">
-              <div class="card-icon">${isImage ? '🖼️' : (media.type || '').startsWith('video/') ? '🎬' : (media.type || '').startsWith('audio/') ? '🎵' : '📄'}</div>
+              <div class="card-icon">${icon}</div>
               ${media.pinned ? '<span class="pin-tag">📌 مثبت</span>' : ''}
             </div>
             <h3>${escapeHtml(media.name)}</h3>
@@ -1405,46 +2038,55 @@
             </div>
           </div>
           <div class="card-actions">
-            <button class="btn btn-emerald btn-sm" onclick="previewMediaItem('${media.id}')">معاينة / تشغيل</button>
+            <button class="btn btn-emerald btn-sm" onclick="previewMediaItem('${media.id}')">▶ تشغيل / معاينة</button>
             <button class="btn btn-sm" onclick="downloadMediaItem('${media.id}')">تنزيل</button>
           </div>
         </div>
       `;
     }
 
-    /* Player Modal */
-    function openUrlInPlayer(title, url) {
-      document.getElementById('playerTitle').textContent = title;
-      document.getElementById('playerMeta').textContent = url;
-      document.getElementById('playerExternalLink').href = url;
-      const frame = document.getElementById('playerFrame');
-      if (url.includes('.m3u8') || url.includes('.mp4')) {
-        frame.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
-      } else {
-        frame.innerHTML = `<iframe src="${url}" allowfullscreen></iframe>`;
-      }
-      document.getElementById('playerModal').classList.add('open');
-    }
-
-    function previewMediaItem(id) {
+    async function previewMediaItem(id) {
       const item = mediaFilesCache.find((m) => m.id === id);
       if (!item || !item.blob) return showToast('تعذر العثور على الملف');
-      const objUrl = URL.createObjectURL(item.blob);
-      document.getElementById('playerTitle').textContent = item.name;
-      document.getElementById('playerMeta').textContent = `${item.type || 'ملف'} • ${(item.size / 1024).toFixed(1)} KB`;
-      document.getElementById('playerExternalLink').href = objUrl;
+      const lower = (item.name || '').toLowerCase();
+      const playlistExts = ['.m3u', '.m3u8', '.pls', '.asx', '.xspf', '.wpl', '.cue'];
+      const isPlaylist = playlistExts.some((ext) => lower.endsWith(ext));
 
-      const frame = document.getElementById('playerFrame');
-      if ((item.type || '').startsWith('image/')) {
-        frame.innerHTML = `<img src="${objUrl}" alt="${escapeAttr(item.name)}" />`;
-      } else if ((item.type || '').startsWith('video/')) {
-        frame.innerHTML = `<video src="${objUrl}" controls autoplay playsinline></video>`;
-      } else if ((item.type || '').startsWith('audio/')) {
-        frame.innerHTML = `<audio src="${objUrl}" controls autoplay style="width:90%;"></audio>`;
-      } else {
-        frame.innerHTML = `<iframe src="${objUrl}"></iframe>`;
+      if (isPlaylist) {
+        const text = await item.blob.text();
+        if (lower.endsWith('.m3u8') && text.includes('#EXT-X-TARGETDURATION')) {
+          const objUrl = URL.createObjectURL(item.blob);
+          playStreamSource(item.name, objUrl, { forceKind: 'hls' });
+        } else {
+          const fmt = lower.split('.').pop().toUpperCase();
+          const channels = parsePlaylistContent(text, fmt);
+          document.getElementById('playerTitle').textContent = item.name;
+          document.getElementById('playerMeta').textContent = `قائمة محفوظة (${fmt})`;
+          document.getElementById('playerExternalLink').href = URL.createObjectURL(item.blob);
+          document.getElementById('playerModal').classList.add('open');
+          if (channels.length) {
+            renderPlaylistDrawer(channels, `قنوات القائمة (${fmt})`);
+            playPlaylistChannel(0);
+          } else {
+            document.getElementById('playerFrame').innerHTML = `<div class="protocol-notice">لم يتم العثور على روابط داخل ملف القائمة.</div>`;
+          }
+        }
+        return;
       }
-      document.getElementById('playerModal').classList.add('open');
+
+      const objUrl = URL.createObjectURL(item.blob);
+      if ((item.type || '').startsWith('image/')) {
+        destroyActivePlayers();
+        document.getElementById('playlistDrawer').classList.remove('active');
+        document.getElementById('playerTitle').textContent = item.name;
+        document.getElementById('playerMeta').textContent = `${item.type} • ${(item.size / 1024).toFixed(1)} KB`;
+        document.getElementById('playerExternalLink').href = objUrl;
+        setStreamStatus('عارض الصور', 'Image');
+        document.getElementById('playerFrame').innerHTML = `<img src="${objUrl}" alt="${escapeAttr(item.name)}" />`;
+        document.getElementById('playerModal').classList.add('open');
+      } else {
+        playStreamSource(item.name, objUrl);
+      }
     }
 
     function downloadMediaItem(id) {
@@ -1456,11 +2098,6 @@
       a.download = item.name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-    }
-
-    function closePlayerModal() {
-      document.getElementById('playerModal').classList.remove('open');
-      document.getElementById('playerFrame').innerHTML = '';
     }
 
     /* Passcode & Admin Modal */
@@ -1521,8 +2158,8 @@
         title,
         url,
         category: document.getElementById('linkCategory').value || 'عام',
-        icon: document.getElementById('linkIcon').value.trim() || '🔗',
-        mode: document.getElementById('linkMode').value || 'external',
+        icon: document.getElementById('linkIcon').value.trim() || '📡',
+        mode: document.getElementById('linkMode').value || 'stream',
         desc: document.getElementById('linkDesc').value.trim(),
         pinned: false,
         hidden: false
@@ -1533,7 +2170,7 @@
       document.getElementById('linkDesc').value = '';
       saveState();
       renderAll();
-      showToast('تمت إضافة الرابط');
+      showToast('تمت إضافة الرابط / البث');
     }
 
     function moveArrayItem(arr, index, delta) {
@@ -1771,7 +2408,6 @@
     }
 
     function renderAdminLists() {
-      // Main Links Admin List
       document.getElementById('adminLinksList').innerHTML = state.links.map((l, idx) => `
         <div class="admin-list-item">
           <div class="admin-item-info">
@@ -1788,7 +2424,6 @@
         </div>
       `).join('');
 
-      // Platform Subpage Links Admin List
       document.getElementById('adminPlatformLinksList').innerHTML = state.platformLinks.map((p, idx) => `
         <div class="admin-list-item">
           <div class="admin-item-info">
@@ -1804,7 +2439,6 @@
         </div>
       `).join('');
 
-      // Media Admin List
       document.getElementById('adminMediaList').innerHTML = mediaFilesCache.map((m) => `
         <div class="admin-list-item">
           <div class="admin-item-info">
@@ -1818,7 +2452,6 @@
         </div>
       `).join('');
 
-      // Categories Admin List
       document.getElementById('adminCategoriesList').innerHTML = state.categories
         .filter((c) => c !== 'الكل')
         .map((c) => `
